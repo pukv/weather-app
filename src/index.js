@@ -1,24 +1,6 @@
 import "./styles.css";
 
 document.addEventListener("DOMContentLoaded", function () {
-  // DOM Elements
-  const weatherCity = document.querySelector(".weather__city");
-  const weatherConditions = document.querySelector(".weather__conditions");
-  const weatherTemp = document.querySelector(".weather__temp p");
-  const realFeel = document.querySelector(".weather__realfeel");
-  const weatherHumidity = document.querySelector(".weather__humidity");
-  const weatherWind = document.querySelector(".weather__wind");
-  const weatherPressure = document.querySelector(".weather__pressure");
-  const weatherIcon = document.getElementById("weatherIcon");
-  const searchForm = document.getElementById("searchForm");
-  const searchInput = document.getElementById("searchInput");
-  const searchIcon = document.getElementById("searchIcon");
-  const errorMessage = document.getElementById("errorMessage");
-  const celsiusBtn = document.querySelector(".weather_unit_celsius");
-  const fahrenheitBtn = document.querySelector(".weather_unit_farenheit");
-  const searchWeatherBtn = document.querySelector(".search__button");
-  const weatherSearchform = document.querySelector(".weather__searchform");
-
   let isCelsius = true;
   let currentData = null;
 
