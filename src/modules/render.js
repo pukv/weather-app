@@ -1,3 +1,4 @@
+import icons from "./icons.js";
 import {
   weatherCity,
   weatherConditions,
@@ -14,42 +15,46 @@ import {
 import { isCelsius } from "./state.js";
 
 export function renderWeather(data) {
-  console.log("Rendering data:", data);
+  if (!data) {
+    showError("City not found");
+    return;
+  }
+  clearError();
 
-  if (weatherCity)
-    weatherCity.textContent = `${data.address[0].toUpperCase()}${data.address.slice(1)}`;
-  if (weatherConditions) weatherConditions.textContent = data.conditions;
+  if (weatherCity) weatherCity.textContent = capitalizeFirst(data.city ?? "—");
+  if (weatherConditions) weatherConditions.textContent = data.conditions ?? "—";
 
-  if (isCelsius) {
-    if (weatherTemp)
-      weatherTemp.textContent = `Temperature: ${Math.round(data.temp)}°C`;
-    if (realFeel) realFeel.textContent = `${Math.round(data.feelslike)}°C`;
-  } else {
-    if (weatherTemp)
-      weatherTemp.textContent = `Temperature: ${Math.round((data.temp * 9) / 5 + 32)}°F`;
-    if (realFeel)
-      realFeel.textContent = `${Math.round((data.feelslike * 9) / 5 + 32)}°F`;
+  // Temperature + RealFeel with unit toggle
+  if (weatherTemp) {
+    const t = Number(data.temp);
+    weatherTemp.textContent = Number.isFinite(t)
+      ? `${Math.round(isCelsius ? t : toF(t))}°${isCelsius ? "C" : "F"}`
+      : "—";
+  }
+  if (realFeel) {
+    const rf = Number(data.feelslike);
+    realFeel.textContent = Number.isFinite(rf)
+      ? `${Math.round(isCelsius ? rf : toF(rf))}°${isCelsius ? "C" : "F"}`
+      : "—";
   }
 
-  if (weatherHumidity) weatherHumidity.textContent = `${data.humidity}%`;
-  if (weatherWind) weatherWind.textContent = `${data.windspeed} km/h`;
-  if (weatherPressure) weatherPressure.textContent = `${data.pressure} hPa`;
+  if (weatherHumidity)
+    weatherHumidity.textContent =
+      data.humidity != null ? `${data.humidity}%` : "—";
+  if (weatherWind)
+    weatherWind.textContent =
+      data.windspeed != null ? `${data.windspeed} km/h` : "—";
+  if (weatherPressure)
+    weatherPressure.textContent =
+      data.pressure != null ? `${data.pressure} hPa` : "—";
 
   if (weatherIcon) {
-    weatherIcon.src = `./images/${data.icon}.png`;
-    weatherIcon.alt = data.conditions;
+    const key = (data.icon || "default").toLowerCase();
+    weatherIcon.src = icons[key] || icons["default"] || "";
+    weatherIcon.alt = data.conditions || key || "weather icon";
   }
 
   updateUnitButtons();
-}
-
-export function showLoading() {
-  if (weatherConditions) weatherConditions.textContent = "Loading...";
-  if (weatherTemp) weatherTemp.textContent = "--";
-  if (realFeel) realFeel.textContent = "--";
-  if (weatherHumidity) weatherHumidity.textContent = "--";
-  if (weatherWind) weatherWind.textContent = "--";
-  if (weatherPressure) weatherPressure.textContent = "--";
 }
 
 export function showError(message) {
@@ -57,6 +62,13 @@ export function showError(message) {
     errorMessage.textContent = message;
     errorMessage.style.display = "block";
   }
+  // Also blank out the fields for clarity
+  if (weatherConditions) weatherConditions.textContent = "—";
+  if (weatherTemp) weatherTemp.textContent = "—";
+  if (realFeel) realFeel.textContent = "—";
+  if (weatherHumidity) weatherHumidity.textContent = "—";
+  if (weatherWind) weatherWind.textContent = "—";
+  if (weatherPressure) weatherPressure.textContent = "—";
 }
 
 export function clearError() {
@@ -76,4 +88,12 @@ export function updateUnitButtons() {
       celsiusBtn.classList.remove("active");
     }
   }
+}
+
+// helpers
+function toF(c) {
+  return (c * 9) / 5 + 32;
+}
+function capitalizeFirst(str = "") {
+  return str ? str[0].toUpperCase() + str.slice(1) : "";
 }

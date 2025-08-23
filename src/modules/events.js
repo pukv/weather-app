@@ -7,37 +7,42 @@ import {
   celsiusBtn,
   fahrenheitBtn,
 } from "./dom.js";
-import { getWeather } from "./api.js";
-import { toggleUnitState, currentData } from "./state.js";
+import { fetchWeather } from "./api.js";
+import {
+  toggleUnitState,
+  currentData,
+  isCelsius,
+  setCurrentData,
+} from "./state.js";
 import { renderWeather } from "./render.js";
 
 export function initEvents() {
   if (searchForm) {
-    searchForm.addEventListener("submit", (e) => {
+    searchForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (searchInput && searchInput.value.trim() !== "") {
-        getWeather(searchInput.value.trim());
-        searchInput.value = "";
-      }
+      const q = (searchInput?.value || "").trim();
+      if (!q) return;
+      await runQuery(q);
+      searchInput.value = "";
     });
   }
 
   if (searchIcon) {
-    searchIcon.addEventListener("click", () => {
-      if (searchInput && searchInput.value.trim() !== "") {
-        getWeather(searchInput.value.trim());
-        searchInput.value = "";
-      }
+    searchIcon.addEventListener("click", async () => {
+      const q = (searchInput?.value || "").trim();
+      if (!q) return;
+      await runQuery(q);
+      searchInput.value = "";
     });
   }
 
   if (searchWeatherBtn) {
-    searchWeatherBtn.addEventListener("click", (e) => {
+    searchWeatherBtn.addEventListener("click", async (e) => {
       e.preventDefault();
-      if (weatherSearchform && weatherSearchform.value.trim() !== "") {
-        getWeather(weatherSearchform.value.trim());
-        weatherSearchform.value = "";
-      }
+      const q = (weatherSearchform?.value || "").trim();
+      if (!q) return;
+      await runQuery(q);
+      weatherSearchform.value = "";
     });
   }
 
@@ -58,4 +63,10 @@ export function initEvents() {
       }
     });
   }
+}
+
+async function runQuery(q) {
+  const data = await fetchWeather(q);
+  setCurrentData(data);
+  renderWeather(data);
 }
