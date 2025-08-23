@@ -1,15 +1,13 @@
 function importAll(r) {
   const images = {};
   r.keys().forEach((key) => {
-    const fileName = key.replace("./", "");
-    const baseName = fileName.substring(0, fileName.lastIndexOf("."));
-    const mod = r(key);
-    images[baseName] = mod.default || mod;
+    const name = key.replace("./", "").replace(/\.(png|jpe?g|svg|gif)$/i, "");
+    images[name] = r(key);
   });
   return images;
 }
 
-const ctx = require.context("../images", false, /\.(png)$/i);
-const icons = importAll(ctx);
+// Import all PNG images from src/images
+const icons = importAll(require.context("../images", false, /\.(png)$/i));
 
 export default icons;

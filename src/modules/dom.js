@@ -6,7 +6,6 @@ export const weatherHumidity = document.querySelector(".weather__humidity");
 export const weatherWind = document.querySelector(".weather__wind");
 export const weatherPressure = document.querySelector(".weather__pressure");
 export const weatherIcon = document.getElementById("weatherIcon");
-
 export const searchForm = document.getElementById("searchForm");
 export const searchInput = document.getElementById("searchInput");
 export const searchIcon = document.getElementById("searchIcon");
